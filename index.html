@@ -1,1 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AI Website Builder Demo</title>
+<style>
+* { box-sizing: border-box; font-family: system-ui, sans-serif; }
+body {
+  margin: 0;
+  height: 100vh;
+  background: #0f172a;
+  color: white;
+}
+.container {
+  display: grid;
+  grid-template-columns: 1.2fr 2fr 1.6fr;
+  height: 100vh;
+}
+.panel {
+  border-right: 1px solid #1e293b;
+  padding: 12px;
+}
+textarea {
+  width: 100%;
+  height: 100%;
+  background: #020617;
+  color: #e5e7eb;
+  border: none;
+  padding: 10px;
+  resize: none;
+}
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.tabs {
+  display: flex;
+  background: #020617;
+}
+.tab {
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.tab.active {
+  background: #1e293b;
+}
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+}
+h3 {
+  margin: 0 0 8px 0;
+}
+</style>
+</head>
 
+<body>
+<div class="container">
+
+  <!-- Prompt -->
+  <div class="panel">
+    <h3>AI Website Builder</h3>
+    <textarea id="prompt" placeholder="Describe your website..."></textarea>
+    <button onclick="generate()">Generate Website</button>
+  </div>
+
+  <!-- Editor -->
+  <div class="panel" style="padding:0">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('html')">HTML</div>
+      <div class="tab" onclick="switchTab('css')">CSS</div>
+      <div class="tab" onclick="switchTab('js')">JS</div>
+    </div>
+    <textarea id="editor"></textarea>
+  </div>
+
+  <!-- Preview -->
+  <div>
+    <iframe id="preview"></iframe>
+  </div>
+
+</div>
+
+<script>
+let currentTab = "html";
+
+const code = {
+  html: "<h1>Hello World</h1>",
+  css: "body { font-family: sans-serif; }",
+  js: "console.log('Hello World');"
+};
+
+const editor = document.getElementById("editor");
+
+function switchTab(tab) {
+  code[currentTab] = editor.value;
+  currentTab = tab;
+
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  event.target.classList.add("active");
+
+  editor.value = code[tab];
+  updatePreview();
+}
+
+function updatePreview() {
+  const iframe = document.getElementById("preview");
+  iframe.srcdoc = `
+    <html>
+      <head>
+        <style>${code.css}</style>
+      </head>
+      <body>
+        ${code.html}
+        <script>${code.js}<\/script>
+      </body>
+    </html>
+  `;
+}
+
+function generate() {
+  const prompt = document.getElementById("prompt").value;
+
+  // Fake AI response (placeholder)
+  code.html = `<h1>${prompt || "Generated Site"}</h1><p>This was generated.</p>`;
+  code.css = `body { background:#f8fafc; padding:40px } h1 { color:#2563eb }`;
+  code.js = `console.log("Site generated");`;
+
+  editor.value = code[currentTab];
+  updatePreview();
+}
+
+editor.value = code.html;
+updatePreview();
+</script>
+</body>
+</html>
